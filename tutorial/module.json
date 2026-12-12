@@ -2,7 +2,7 @@
   "id": "mushoku-tutorial-foundry",
   "title": "Tutorial de Foundry para Jugadores (dnd5e)",
   "description": "Un mundo de práctica para enseñar a los jugadores a usar Foundry VTT: dos escenas (campo de entrenamiento y arena), cuatro personajes pregenerados de nivel 1, enemigos de prueba, una guía de 7 lecciones con retos y las notas del DM con un plan de sesión. Importa la aventura en un mundo nuevo y vacío.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "authors": [
     {
       "name": "AngelRoma425"
@@ -37,6 +37,6 @@
     }
   ],
   "url": "https://github.com/AngelRoma425/DnD-Mushoku",
-  "manifest": "https://raw.githubusercontent.com/AngelRoma425/DnD-Mushoku/claude/happy-bell-7cxfbl/tutorial/module.json",
-  "download": "https://raw.githubusercontent.com/AngelRoma425/DnD-Mushoku/claude/happy-bell-7cxfbl/tutorial/dist/mushoku-tutorial-foundry.zip"
+  "manifest": "https://raw.githubusercontent.com/AngelRoma425/DnD-Mushoku/claude/dreamy-lamport-ws0yfn/tutorial/module.json",
+  "download": "https://raw.githubusercontent.com/AngelRoma425/DnD-Mushoku/claude/dreamy-lamport-ws0yfn/tutorial/dist/mushoku-tutorial-foundry.zip"
 }

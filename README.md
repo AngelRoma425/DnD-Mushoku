@@ -24,7 +24,7 @@ En la carpeta `tutorial/` hay un **segundo módulo independiente** (`mushoku-tut
 Para instalarlo, en Foundry ve a **Add-on Modules → Install Module** y pega en *Manifest URL*:
 
 ```
-https://raw.githubusercontent.com/AngelRoma425/DnD-Mushoku/claude/happy-bell-7cxfbl/tutorial/module.json
+https://raw.githubusercontent.com/AngelRoma425/DnD-Mushoku/claude/dreamy-lamport-ws0yfn/tutorial/module.json
 ```
 
 1. Crea un **mundo nuevo** con el sistema **dnd5e** (por ejemplo «Tutorial») y activa el módulo *Tutorial de Foundry para Jugadores*.
@@ -49,7 +49,7 @@ Después abre un mundo con el sistema **dnd5e** y activa el módulo en *Game Set
 
 ## Exportar fichas de Roll20
 
-La carpeta [`roll20-exporter/`](roll20-exporter/) es una extensión de navegador que descarga las fichas de personaje de una partida de Roll20 como JSON. Las instrucciones están en su [README](roll20-exporter/README.md). Guarda las fichas exportadas en `exports/`, que no se sube al repositorio.
+La carpeta [`roll20-exporter/`](roll20-exporter/) es una extensión de navegador que descarga las fichas de personaje de una partida de Roll20 como JSON. Las instrucciones están en su [README](roll20-exporter/README.md). Guarda las fichas exportadas fuera de este repositorio público (por ejemplo, en el repositorio privado de la campaña), para no publicar datos de los jugadores.
 
 ## Editar o añadir contenido
 
