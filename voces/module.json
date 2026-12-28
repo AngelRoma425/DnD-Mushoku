@@ -1,0 +1,36 @@
+{
+  "id": "mushoku-voces",
+  "title": "Voces de las Seis Caras · Comandos de rol",
+  "description": "<p>Comandos de chat para interpretar en el mundo de Mushoku Tensei: recitar encantamientos, gritar, hablar en voz baja, pensar, mentir, narrar, abrir escena, mandar sueños, colgar encargos del Gremio y más. También mejora el aspecto de los mensajes en personaje, los gestos y los susurros de Foundry. Escribe <code>/rol</code> en el chat para ver la lista.</p>",
+  "version": "1.0.0",
+  "authors": [
+    {
+      "name": "AngelRoma425"
+    }
+  ],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "relationships": {
+    "conflicts": [
+      {
+        "id": "voces-del-obolo",
+        "type": "module",
+        "reason": "Usan los mismos comandos: cada mensaje saldría dos veces. Activa solo uno en cada mundo."
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/principal.mjs"
+  ],
+  "styles": [
+    {
+      "src": "estilos/voces.css",
+      "layer": "modules"
+    }
+  ],
+  "url": "https://github.com/AngelRoma425/DnD-Mushoku",
+  "manifest": "https://raw.githubusercontent.com/AngelRoma425/DnD-Mushoku/claude/dreamy-lamport-ws0yfn/voces/module.json",
+  "download": "https://raw.githubusercontent.com/AngelRoma425/DnD-Mushoku/claude/dreamy-lamport-ws0yfn/voces/dist/mushoku-voces.zip"
+}

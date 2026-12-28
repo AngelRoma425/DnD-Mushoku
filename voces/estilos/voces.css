@@ -1,0 +1,395 @@
+/* Sin reglas :has(): en Foundry obligan a recalcular media página con cada cambio (ver el módulo Fluidez). */
+
+@font-face { font-family: "MVO Philosopher"; src: url("../fuentes/philosopher-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "MVO Alegreya"; src: url("../fuentes/alegreya-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "MVO Alegreya"; src: url("../fuentes/alegreya-latin-400-italic.woff2") format("woff2"); font-style: italic; }
+@font-face { font-family: "MVO Fondamento"; src: url("../fuentes/fondamento-latin-400-normal.woff2") format("woff2"); }
+
+:root {
+  --mvo-oro: #c99a45;
+  --mvo-mana: #6fb7d6;
+  --mvo-claro: #e9eef2;
+  --mvo-tinta: #2b2620;
+  --mvo-titulos: "MVO Philosopher", sans-serif;
+  --mvo-prosa: "MVO Alegreya", Georgia, serif;
+  --mvo-mano: "MVO Fondamento", "MVO Alegreya", serif;
+  --mvo-pergamino: url("../texturas/pergamino.webp");
+  --mvo-noche: url("../texturas/noche.webp");
+  --mvo-circulo: url("../texturas/circulo.svg") center / contain no-repeat;
+}
+
+/* ---------- Común ---------- */
+
+.chat-message.mvo {
+  --mvo-acento: var(--mvo-jugador, var(--mvo-mana));
+  position: relative;
+
+  .message-content { overflow-wrap: anywhere; }
+  .message-content p { margin: 0 0 .4em; }
+  .message-content p:last-child { margin-bottom: 0; }
+  .mvo-accion { font-style: italic; opacity: .75; }
+}
+
+.chat-message.mvo-anonimo .message-sender .avatar { display: none; }
+
+/* Pergamino. */
+.chat-message:is(.mvo-encargo, .mvo-recordar, .mvo-rumor),
+.chat-message.mvo-carta .message-content {
+  border: 0;
+  border-radius: 2px;
+  outline: 0;
+  background: var(--mvo-pergamino);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .5), inset 0 0 22px rgb(140 96 40 / .28);
+  color: var(--mvo-tinta);
+}
+
+/* Cielo de noche. */
+.chat-message:is(.mvo-narrar, .mvo-escena, .mvo-recitar) {
+  border: 0;
+  border-radius: 2px;
+  outline: 0;
+  background: var(--mvo-noche);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .6);
+  color: var(--mvo-claro);
+  .message-content { color: inherit; }
+}
+
+/* ---------- Mensajes de Foundry ---------- */
+
+.chat-message:is(.mvo-nativo-voz, .mvo-como, .mvo-bajo, .mvo-cantar, .mvo-rezar, .mvo-pensar, .mvo-hacer, .mvo-recordar) .message-content {
+  font-family: var(--mvo-prosa);
+  font-size: 1.18em;
+  line-height: 1.35;
+}
+/* El nombre, subrayado con el color del jugador. */
+.chat-message:is(.mvo-nativo-voz, .mvo-como, .mvo-gritar, .mvo-bajo, .mvo-cantar, .mvo-rezar, .mvo-pensar, .mvo-hacer) .message-sender .title {
+  text-decoration: underline 2px color-mix(in srgb, var(--mvo-acento) 75%, currentColor);
+  text-underline-offset: 3px;
+}
+
+/* Gesto: retrato pequeño y texto seguido, sin repetir el nombre. */
+.chat-message.mvo-nativo-gesto {
+  .message-content { font-family: var(--mvo-prosa); font-style: italic; font-size: 1.15em; line-height: 1.35; }
+  .mvo-accion { opacity: 1; }
+  .mvo-dialogo { font-style: normal; }
+}
+.chat-message.mvo-nativo-gesto.mvo-con-retrato {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: .7rem;
+
+  .message-header { margin: 0; position: static; border: 0; }
+  .message-sender { border: 0; }
+  .message-sender .name-stacked { display: none; }
+  .message-sender :is(img, video) { width: 32px; height: 32px; }
+  .message-metadata { position: absolute; top: .45rem; right: .5rem; }
+  .message-content { padding-top: .5rem; }
+}
+
+.chat-message.mvo-nativo-fuera { opacity: .82; }
+
+.chat-message.mvo-nativo-susurro .message-content { font-style: italic; }
+.chat-message .mvo-responder {
+  display: block;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: .3rem 0 0 auto;
+  padding: .1rem .2rem;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font-size: .9em;
+  font-style: normal;
+  line-height: 1.4;
+  text-transform: none;
+  opacity: .75;
+  cursor: pointer;
+  &:hover, &:focus-visible { background: none; box-shadow: none; opacity: 1; }
+}
+
+/* ---------- Voz ---------- */
+
+.chat-message.mvo-gritar .message-content {
+  margin: .1rem -.3rem 0;
+  padding: .75rem 1.5rem .8rem;
+  /* Los bordes de la aguada no se estiran; solo crece el centro. */
+  border: 1px solid transparent;
+  border-image: url("../texturas/aguada-fuego.webp") 150 210 150 210 fill / 26px 36px 26px 36px / 12px 6px;
+  color: #fff3df;
+  font-family: var(--mvo-titulos);
+  font-size: 1.4em;
+  font-weight: 700;
+  line-height: 1.2;
+  .mvo-accion { opacity: .9; }
+}
+.chat-message.mvo-bajo .message-content { font-size: 1.02em; font-style: italic; opacity: .72; }
+.chat-message.mvo-cantar .message-content { position: relative; padding-left: 1.4rem; font-style: italic; }
+.chat-message.mvo-cantar .message-content::before { content: "♪"; position: absolute; left: .1rem; top: 0; font-style: normal; opacity: .6; }
+.chat-message.mvo-rezar .message-content {
+  padding: 0 1rem;
+  text-align: center;
+  &::after { content: "✦"; display: block; line-height: 1.3; opacity: .5; }
+}
+.chat-message.mvo-mentir .message-content { font-style: italic; }
+.chat-message.mvo-mentir strong { color: color-mix(in srgb, #a32a1e 65%, currentColor); }
+
+/* Encantamiento: el círculo detrás, el verso y el nombre del hechizo. */
+.chat-message.mvo-recitar {
+  --mvo-elemento: var(--mvo-mana);
+  overflow: hidden;
+  :is(.title, .subtitle, .message-header, .message-metadata, .message-sender, a) { color: var(--mvo-claro); }
+  .message-content { position: relative; display: grid; align-content: center; min-height: 210px; padding: .4rem 1rem; text-align: center; }
+  .mvo-verso { position: relative; font-family: var(--mvo-prosa); font-size: 1.2em; font-style: italic; line-height: 1.4; text-wrap: balance; }
+  .message-content .mvo-hechizo {
+    position: relative;
+    margin-top: .45em;
+    color: color-mix(in srgb, var(--mvo-elemento, var(--mvo-mana)) 55%, #fff);
+    font-family: var(--mvo-titulos);
+    font-size: 1.6em;
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+}
+.mvo-circulo {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 210px;
+  height: 210px;
+  translate: -50% -50%;
+  background: var(--mvo-elemento, var(--mvo-mana));
+  mask: var(--mvo-circulo);
+  opacity: .34;
+  animation: mvo-trazar 1.6s ease-out;
+  &.mvo-fuego { --mvo-elemento: #ff8a4a; }
+  &.mvo-agua { --mvo-elemento: #58b4f0; }
+  &.mvo-viento { --mvo-elemento: #7fd8a8; }
+  &.mvo-tierra { --mvo-elemento: #d0a565; }
+  &.mvo-sanacion { --mvo-elemento: #f2e08a; }
+  &.mvo-invocacion { --mvo-elemento: #b99af0; }
+}
+/* El nombre del hechizo hereda el color del círculo que lo precede. */
+.mvo-fuego ~ .mvo-hechizo { --mvo-elemento: #ff8a4a; }
+.mvo-agua ~ .mvo-hechizo { --mvo-elemento: #58b4f0; }
+.mvo-viento ~ .mvo-hechizo { --mvo-elemento: #7fd8a8; }
+.mvo-tierra ~ .mvo-hechizo { --mvo-elemento: #d0a565; }
+.mvo-sanacion ~ .mvo-hechizo { --mvo-elemento: #f2e08a; }
+.mvo-invocacion ~ .mvo-hechizo { --mvo-elemento: #b99af0; }
+
+/* ---------- Personaje ---------- */
+
+.chat-message.mvo-pensar .message-content {
+  padding: 0 1rem;
+  font-style: italic;
+  text-align: center;
+  opacity: .8;
+  &::before { content: "( "; }
+  &::after { content: " )"; }
+}
+
+.chat-message.mvo-hacer .message-content::before { content: "— "; opacity: .6; }
+
+.chat-message.mvo-recordar {
+  padding: .8rem .9rem;
+  :is(.title, .subtitle, .message-header, .message-metadata, .message-sender, .message-content, a) { color: var(--mvo-tinta); }
+  .message-content { font-style: italic; }
+}
+
+.chat-message.mvo-carta .message-content {
+  position: relative;
+  margin-top: .3rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+  font-family: var(--mvo-mano);
+  font-size: 1.2em;
+  line-height: 1.4;
+  .mvo-titulo { margin: 0 0 .5em; border: 0; color: inherit; font: inherit; font-size: 1.2em; }
+  .mvo-firma { margin-top: .8em; text-align: right; }
+}
+
+.chat-message.mvo-moneda .message-content { text-align: center; font-family: var(--mvo-prosa); }
+.mvo-asura {
+  width: 104px;
+  height: 104px;
+  margin: .2rem auto .4rem;
+  background: center / contain no-repeat;
+  animation: mvo-giro .9s ease-out;
+  &.mvo-cara { background-image: url("../texturas/asura-corona.webp"); }
+  &.mvo-cruz { background-image: url("../texturas/asura-caras.webp"); }
+}
+.mvo-moneda .mvo-resultado { font-size: 1.3em; }
+.mvo-moneda .mvo-apuesta { font-style: italic; opacity: .8; }
+
+/* ---------- Narración: sin cabecera ---------- */
+
+.chat-message:is(.mvo-narrar, .mvo-escena, .mvo-tiempo, .mvo-ambiente, .mvo-rumor, .mvo-encargo, .mvo-sueno) {
+  .message-header { position: absolute; top: .4rem; right: .4rem; margin: 0; padding: 0; border: 0; z-index: 1; }
+  .message-sender, .flavor-text { display: none; }
+  :is(.message-metadata, .whisper-to) { opacity: 0; transition: opacity .15s; color: inherit; }
+  :is(.message-timestamp, .chat-control, .message-delete) { color: inherit; }
+  &:is(:hover, :focus-within) :is(.message-metadata, .whisper-to) { opacity: .8; }
+}
+
+.chat-message.mvo-narrar {
+  padding: 1rem 1.1rem 1.05rem;
+  .message-content { font-family: var(--mvo-prosa); font-size: 1.2em; line-height: 1.42; }
+  .message-content p:first-child::first-letter {
+    float: left; margin: .06em .1em 0 0;
+    color: var(--mvo-oro); font-family: var(--mvo-titulos); font-size: 2.8em; line-height: .78;
+  }
+}
+
+.chat-message.mvo-escena {
+  padding: 1.7rem 1rem 1.6rem;
+  overflow: hidden;
+  text-align: center;
+  &::before {
+    content: ""; position: absolute; inset: 50% auto auto 50%; width: 270px; height: 270px; translate: -50% -50%;
+    background: var(--mvo-mana); mask: var(--mvo-circulo); opacity: .16;
+  }
+  .message-content { position: relative; }
+  .mvo-titulo { margin: 0; border: 0; color: inherit; font-family: var(--mvo-titulos); font-size: 1.75em; font-weight: 700; line-height: 1.15; text-wrap: balance; }
+  .message-content .mvo-subtitulo { margin-top: .45em; color: #a9d3e6; font-family: var(--mvo-prosa); font-style: italic; font-size: 1.15em; }
+}
+
+/* Una aguada, sin tarjeta: se lee igual con el tema claro y con el oscuro. */
+.chat-message:is(.mvo-tiempo, .mvo-ambiente) {
+  padding: 1rem .5rem;
+  border: 1px solid transparent;
+  border-image: url("../texturas/aguada-azul.webp") 150 210 150 210 fill / 28px 40px 28px 40px / 4px 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--mvo-claro);
+  text-align: center;
+  .message-content { padding: 0 9%; color: inherit; font-family: var(--mvo-prosa); font-size: 1.15em; line-height: 1.3; }
+}
+.chat-message.mvo-tiempo .message-content { font-family: var(--mvo-titulos); font-weight: 700; }
+.chat-message.mvo-ambiente .message-content { font-style: italic; }
+
+.chat-message.mvo-rumor {
+  padding: .95rem 1.1rem 1rem;
+  .message-content { color: inherit; font-family: var(--mvo-prosa); font-size: 1.15em; font-style: italic; line-height: 1.35; }
+  .message-content p:first-child::before { content: "«"; }
+  .message-content p:last-child::after { content: "»"; }
+}
+
+/* Hoja del tablón del Gremio, clavada arriba. */
+.chat-message.mvo-encargo {
+  padding: 1.5rem 1.1rem 1rem;
+  text-align: center;
+  &::before {
+    content: ""; position: absolute; top: .45rem; left: 50%; width: 11px; height: 11px; translate: -50%;
+    border-radius: 50%; background: radial-gradient(circle at 35% 30%, #b9bcc0, #55585e 60%, #2c2e33); box-shadow: 1px 2px 2px rgb(0 0 0 / .5);
+  }
+  .message-content { color: inherit; font-family: var(--mvo-prosa); }
+  .message-content .mvo-epigrafe { margin: 0; font-style: italic; font-size: 1.05em; opacity: .75; }
+  .mvo-titulo { margin: .1em 0 .3em; border: 0; color: #1d3d5c; font-family: var(--mvo-titulos); font-size: 1.6em; font-weight: 700; line-height: 1.15; text-wrap: balance; }
+  .mvo-detalle { font-size: 1.15em; line-height: 1.3; }
+  .mvo-pie { display: flex; align-items: center; justify-content: center; gap: .8rem; margin-top: .7rem; }
+  .message-content .mvo-recompensa { margin: 0; font-size: 1.15em; line-height: 1.25; text-align: left; }
+  .mvo-recompensa span { display: block; font-size: .85em; font-style: italic; opacity: .75; }
+}
+/* Sello de tinta con el rango. */
+.mvo-rango {
+  --mvo-sello: #5d6470;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 3px double var(--mvo-sello);
+  border-radius: 50%;
+  color: var(--mvo-sello);
+  font-family: var(--mvo-titulos);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  rotate: -9deg;
+  &:is(.mvo-rango-d, .mvo-rango-c) { --mvo-sello: #2f6b45; }
+  &.mvo-rango-b { --mvo-sello: #1f5688; }
+  &.mvo-rango-a { --mvo-sello: #9c2a1f; }
+  &.mvo-rango-s { --mvo-sello: #8a5a08; }
+}
+
+/* Sueño: un vacío blanco. */
+.chat-message.mvo-sueno {
+  padding: 1.6rem 1.4rem;
+  border: 0;
+  border-radius: 2px;
+  outline: 0;
+  background: radial-gradient(ellipse at center, #fff 35%, #e4e8ee 78%, #cfd6e0);
+  box-shadow: 0 0 10px rgb(255 255 255 / .35);
+  color: #454c58;
+  text-align: center;
+  .message-content { color: inherit; font-family: var(--mvo-prosa); font-size: 1.22em; font-style: italic; line-height: 1.45; text-wrap: balance; }
+}
+
+/* ---------- Ayuda ---------- */
+
+.chat-message.mvo-ayuda {
+  .message-sender .avatar { display: none; }
+  .mvo-grupo { margin: .7em 0 .3em; border-bottom: 1px solid var(--mvo-mana); font-family: var(--mvo-titulos); font-size: 1.1em; }
+  code { padding: .05em .35em; border-radius: 3px; background: color-mix(in srgb, currentColor 12%, transparent); font-weight: bold; }
+}
+
+/* ---------- Sugerencias ---------- */
+
+#mvo-sugerencias {
+  position: fixed;
+  z-index: 10000;
+  overflow-y: auto;
+  padding: 4px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--mvo-noche);
+  box-shadow: 0 6px 20px rgb(0 0 0 / .6);
+  color: var(--mvo-claro);
+  font-size: 13px;
+  line-height: 1.3;
+  pointer-events: auto;
+
+  .mvo-opcion { display: grid; grid-template-columns: 22px 1fr; column-gap: 6px; align-items: center; padding: 5px 7px; cursor: pointer; }
+  .mvo-opcion i { grid-row: span 2; color: var(--mvo-mana); }
+  .mvo-opcion span { opacity: .8; font-size: 12px; }
+  .mvo-opcion:hover { background: rgb(111 183 214 / .16); }
+  .mvo-elegida { background: rgb(111 183 214 / .3); }
+  &.mvo-pista { pointer-events: none; }
+}
+
+/* ---------- Rótulo de escena ---------- */
+
+#mvo-rotulo {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 15vw;
+  background: url("../texturas/aguada-azul.webp") center / 96% min(66vh, 520px) no-repeat;
+  color: var(--mvo-claro);
+  text-align: center;
+  pointer-events: none;
+  animation: mvo-aparecer 5.4s ease both;
+
+  &::before {
+    content: ""; position: absolute; inset: 50% auto auto 50%; width: min(60vh, 480px); aspect-ratio: 1; translate: -50% -50%;
+    background: var(--mvo-mana); mask: var(--mvo-circulo); opacity: .2;
+  }
+  h1 { position: relative; margin: 0; border: 0; color: inherit; font-family: var(--mvo-titulos); font-size: clamp(28px, 5vw, 76px); font-weight: 700; line-height: 1.1; text-wrap: balance; }
+  p { position: relative; margin: .5em 0 0; color: #a9d3e6; font-family: var(--mvo-prosa); font-size: clamp(18px, 2.3vw, 32px); font-style: italic; }
+}
+
+@keyframes mvo-aparecer { 0%, 100% { opacity: 0; } 14%, 80% { opacity: 1; } }
+@keyframes mvo-giro { from { transform: translateY(-14px) rotateY(1080deg); } to { transform: none; } }
+@keyframes mvo-trazar { from { opacity: 0; transform: rotate(-70deg) scale(.8); } to { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mvo-asura, .mvo-circulo { animation: none; }
+}

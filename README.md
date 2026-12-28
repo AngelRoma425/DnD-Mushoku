@@ -49,6 +49,33 @@ A cambio pueden cambiar detalles visuales menores: algunos iconos de Tidy 5e She
 
 La lista de reglas está en `fluidez/scripts/fluidez.mjs` y depende del texto exacto de cada selector: si un módulo se actualiza y lo cambia, esa regla deja de anularse. El módulo mide el coste a los 5 segundos de cargar y avisa al DM si Foundry vuelve a ir lento. Tras editarlo, sube `version` en `fluidez/module.json` y ejecuta `npm run package:fluidez`.
 
+### Módulo aparte: Voces de las Seis Caras (comandos de rol)
+
+En `voces/` hay un cuarto módulo independiente (`mushoku-voces`, para Foundry v14) que añade comandos de chat para interpretar y mejora el aspecto de los que ya trae Foundry. Al escribir `/` aparece la lista: **Tab** completa y `/rol` muestra la ayuda. Para instalarlo, pega en *Manifest URL*:
+
+```
+https://raw.githubusercontent.com/AngelRoma425/DnD-Mushoku/claude/dreamy-lamport-ws0yfn/voces/module.json
+```
+
+| Comando | Qué hace | Quién |
+| --- | --- | --- |
+| `/recitar hechizo \| encantamiento` | Encantamiento sobre un círculo mágico, del color de su elemento | Todos |
+| `/gritar`, `/cantar`, `/rezar` | Distintas formas de hablar | Todos |
+| `/bajo` | Voz baja: solo lo leen el DM y quien tenga un token a 10 pies o menos | Todos |
+| `/mentir` | Sale como una frase normal; el DM recibe aparte el aviso | Todos |
+| `/pensar`, `/recordar`, `/hacer` | Pensamientos, recuerdos y cosas que los demás pueden ver | Todos |
+| `/carta título \| texto \| firma` | Carta manuscrita | Todos |
+| `/moneda` | Lanza un Asura de oro: la corona o las Seis Caras | Todos |
+| `/sueño personaje \| texto` | Un sueño que solo lee ese jugador; con `todos`, la mesa entera | DM |
+| `/encargo título \| detalle \| rango \| recompensa` | Hoja del tablón del Gremio, con su rango de F a S | DM |
+| `/escena título \| subtítulo` | Rótulo de escena, también en grande en la pantalla de todos | DM |
+| `/narrar`, `/ambiente`, `/rumor`, `/tiempo` | Narrador, detalles del lugar, rumores y paso del tiempo | DM |
+| `/como nombre \| texto` | Habla como un PNJ, con su retrato si existe un actor con ese nombre | DM |
+
+En los ajustes del módulo se cambian el alcance de la voz baja, los pensamientos solo para el DM y si los jugadores pueden narrar; cada usuario puede apagar los estilos, los rótulos o las sugerencias. Con **Polyglot**, lo que se dice en personaje usa el idioma elegido en el chat; los encantamientos no se cifran.
+
+Es la versión para Mushoku Tensei de «Voces del Óbolo». Comparten comandos, así que en cada mundo hay que activar solo uno de los dos. Las texturas se generan con `python3 tools/voces-texturas.py`; tras cualquier cambio, sube `version` en `voces/module.json` y ejecuta `npm run package:voces`. Las fuentes (Philosopher, Alegreya y Fondamento) tienen licencia SIL OFL, incluida en `voces/fuentes/`.
+
 ## Instalación
 
 En Foundry: **Add-on Modules → Install Module**, pega esta URL en *Manifest URL* y pulsa **Install**:
