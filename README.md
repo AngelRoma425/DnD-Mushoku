@@ -42,7 +42,7 @@ En `fluidez/` hay un tercer módulo independiente (`mushoku-fluidez`) que quita 
 Para instalarlo, en **Add-on Modules → Install Module** pega en *Manifest URL*:
 
 ```
-https://raw.githubusercontent.com/AngelRoma425/DnD-Mushoku/claude/admiring-pascal-8r225y/fluidez/module.json
+https://raw.githubusercontent.com/AngelRoma425/DnD-Mushoku/claude/dreamy-lamport-ws0yfn/fluidez/module.json
 ```
 
 A cambio pueden cambiar detalles visuales menores: algunos iconos de Tidy 5e Sheets y de su barra de pestañas, los colores de la bandeja de dados con la interfaz clara y el aspecto de las opciones desmarcadas en el editor de Tokenizer.
