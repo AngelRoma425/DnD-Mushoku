@@ -8,7 +8,8 @@
     "build": "node tools/build.mjs",
     "package": "rm -f dist/mushoku-tensei-dnd.zip && mkdir -p dist && zip -qr dist/mushoku-tensei-dnd.zip module.json README.md packs -x 'packs/*/LOCK' 'packs/*/LOG*'",
     "build:tutorial": "node tools/build-tutorial.mjs",
-    "package:tutorial": "cd tutorial && rm -f dist/mushoku-tutorial-foundry.zip && mkdir -p dist && zip -qr dist/mushoku-tutorial-foundry.zip module.json packs assets -x 'packs/*/LOCK' 'packs/*/LOG*'"
+    "package:tutorial": "cd tutorial && rm -f dist/mushoku-tutorial-foundry.zip && mkdir -p dist && zip -qr dist/mushoku-tutorial-foundry.zip module.json packs assets -x 'packs/*/LOCK' 'packs/*/LOG*'",
+    "package:fluidez": "cd fluidez && rm -f dist/mushoku-fluidez.zip && mkdir -p dist && zip -qr dist/mushoku-fluidez.zip module.json scripts"
   },
   "devDependencies": {
     "@foundryvtt/foundryvtt-cli": "3.0.5"

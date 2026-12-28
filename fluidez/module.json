@@ -1,0 +1,29 @@
+{
+  "id": "mushoku-fluidez",
+  "title": "Fluidez (arreglo de tirones)",
+  "description": "Quita los tirones que causan ciertas reglas de estilo :has() de Foundry, dnd5e y varios módulos. No modifica los archivos de esos módulos ni los datos del mundo: actúa en pantalla al cargar, en cada jugador.",
+  "version": "1.0.0",
+  "authors": [
+    {
+      "name": "AngelRoma425"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system"
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/fluidez.mjs"
+  ],
+  "url": "https://github.com/AngelRoma425/DnD-Mushoku",
+  "manifest": "https://raw.githubusercontent.com/AngelRoma425/DnD-Mushoku/claude/admiring-pascal-8r225y/fluidez/module.json",
+  "download": "https://raw.githubusercontent.com/AngelRoma425/DnD-Mushoku/claude/admiring-pascal-8r225y/fluidez/dist/mushoku-fluidez.zip"
+}

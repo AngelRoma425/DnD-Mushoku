@@ -35,6 +35,20 @@ Incluye 2 escenas (Campo de Entrenamiento y Arena de Combate), 4 personajes preg
 
 Para editarlo: el contenido está en `src/tutorial.mjs` y `src/tutorial/`; compila con `npm run build:tutorial` y empaqueta con `npm run package:tutorial` (sube antes `version` en `tutorial/module.json`). Los mapas se dibujan con `node tools/tutorial-mapas.mjs` (necesita Playwright) a partir de `src/tutorial/mapas.mjs`, que también define muros, puertas y luces.
 
+### Módulo aparte: Fluidez (arreglo de tirones)
+
+En `fluidez/` hay un tercer módulo independiente (`mushoku-fluidez`) que quita los tirones al mover tokens, abrir fichas o tirar dados. Los causan reglas de estilo `:has()` de Foundry, dnd5e y varios módulos, que juntas obligan al navegador a recalcular media página con cada cambio; cuantos más mensajes hay en el chat, peor. El módulo anula en pantalla las 21 reglas culpables al cargar, en cada jugador; no toca los archivos de esos módulos ni los datos del mundo.
+
+Para instalarlo, en **Add-on Modules → Install Module** pega en *Manifest URL*:
+
+```
+https://raw.githubusercontent.com/AngelRoma425/DnD-Mushoku/claude/admiring-pascal-8r225y/fluidez/module.json
+```
+
+A cambio pueden cambiar detalles visuales menores: algunos iconos de Tidy 5e Sheets y de su barra de pestañas, los colores de la bandeja de dados con la interfaz clara y el aspecto de las opciones desmarcadas en el editor de Tokenizer.
+
+La lista de reglas está en `fluidez/scripts/fluidez.mjs` y depende del texto exacto de cada selector: si un módulo se actualiza y lo cambia, esa regla deja de anularse. El módulo mide el coste a los 5 segundos de cargar y avisa al DM si Foundry vuelve a ir lento. Tras editarlo, sube `version` en `fluidez/module.json` y ejecuta `npm run package:fluidez`.
+
 ## Instalación
 
 En Foundry: **Add-on Modules → Install Module**, pega esta URL en *Manifest URL* y pulsa **Install**:
