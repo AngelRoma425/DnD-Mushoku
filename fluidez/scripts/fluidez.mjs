@@ -1,5 +1,8 @@
 // Anula las reglas de estilo :has() que obligan al navegador a recalcular media página con cada cambio.
 // Medido en la mesa (Foundry 14.370, dnd5e 6.1.1, 47 módulos): de 194,7 ms por cambio a 13,2 ms.
+// Si un módulo nuevo trae otra regla pesada, el DM puede buscarla desde Foundry; se guarda en el mundo y vale para todos.
+import { buscar } from "./buscador.mjs";
+import { medir, normal, recorrer, sinHas } from "./estilos.mjs";
 
 /** Selectores culpables, tal como los devuelve el navegador, agrupados por el paquete del que vienen. */
 export const REGLAS = {
@@ -42,43 +45,17 @@ export const REGLAS = {
   ]
 };
 
-const NADA = "x-regla-anulada"; // etiqueta que no existe: la regla deja de aplicarse a nada
-const AVISO_MS = 50;            // si un cambio mínimo sigue costando más que esto, se avisa al DM
-const normal = (s) => s.replace(/\s+/g, " ").trim();
-
-/** Quita de una lista de selectores solo las partes con :has() y conserva las demás. */
-export function sinHas(selector) {
-  const partes = [];
-  let nivel = 0, comilla = "", inicio = 0;
-  for (let i = 0; i < selector.length; i++) {
-    const c = selector[i];
-    if (c === "\\") i++;
-    else if (comilla) { if (c === comilla) comilla = ""; }
-    else if (c === '"' || c === "'") comilla = c;
-    else if (c === "(" || c === "[") nivel++;
-    else if (c === ")" || c === "]") nivel--;
-    else if (c === "," && !nivel) { partes.push(selector.slice(inicio, i)); inicio = i + 1; }
-  }
-  partes.push(selector.slice(inicio));
-  return partes.filter((p) => !p.includes(":has(")).map((p) => p.trim()).join(", ") || NADA;
-}
-
-/** Recorre todas las reglas de una hoja, incluidas las importadas y las anidadas. */
-function recorrer(hoja, fn) {
-  let reglas;
-  try { reglas = [...(hoja?.cssRules ?? [])]; } catch { return; } // hojas de otro dominio: el navegador no deja leerlas
-  for (const r of reglas) {
-    if (r.selectorText) fn(r);
-    if (r.styleSheet) recorrer(r.styleSheet, fn);
-    else if (r.cssRules?.length) recorrer(r, fn);
-  }
-}
+const ID = "mushoku-fluidez";
+const AVISO_MS = 50; // si un cambio mínimo sigue costando más que esto, se avisa al DM
+const cifra = (x) => x.toFixed(1).replace(".", ",");
+const nombre = (id) => game.modules.get(id)?.title ?? (id === game.system.id ? game.system.title : id);
+const encontradas = () => game.settings.get(ID, "encontradas");
 
 /** Anula las reglas culpables que estén cargadas. Se puede llamar varias veces. Devuelve los selectores anulados. */
 export function aplicar() {
-  const culpables = new Set(Object.values(REGLAS).flat().map(normal));
+  const culpables = new Set([...Object.values(REGLAS).flat(), ...encontradas().map((x) => x.sel)].map(normal));
   const hechas = new Set();
-  for (const hoja of [...document.styleSheets, ...document.adoptedStyleSheets]) recorrer(hoja, (r) => {
+  recorrer((r) => {
     const s = normal(r.selectorText);
     if (!culpables.has(s)) return;
     r.selectorText = sinHas(r.selectorText);
@@ -87,22 +64,101 @@ export function aplicar() {
   return hechas;
 }
 
-/** Milisegundos que tarda la página en asimilar un cambio mínimo. */
-export function medir() {
-  const t = [];
-  document.body.offsetHeight;
-  for (let i = 0; i < 5; i++) {
-    const d = document.createElement("div");
-    d.className = "waypoint-label";
-    const a = performance.now();
-    (document.getElementById("hud") ?? document.body).append(d);
-    document.body.offsetHeight;
-    d.remove();
-    document.body.offsetHeight;
-    t.push(performance.now() - a);
+/* ---- Búsqueda desde Foundry (solo DM) ---- */
+
+let buscando = false;
+
+async function buscarYGuardar() {
+  if (buscando) return;
+  buscando = true;
+  const barra = ui.notifications.info("Fluidez: buscando las reglas pesadas. Foundry puede congelarse a ratos; no toques nada.", { progress: true });
+  let r;
+  try {
+    await new Promise((listo) => setTimeout(listo, 300)); // deja que se cierre la ventana y se vea la barra
+    r = await buscar((pct) => barra.update({ pct }));
+    if (r.culpables.length) {
+      const porTexto = new Map([...encontradas(), ...r.culpables].map((x) => [normal(x.sel), x])); // sin repetidas
+      await game.settings.set(ID, "encontradas", [...porTexto.values()]);
+    }
+  } catch (e) {
+    console.error("Fluidez |", e);
+    ui.notifications.error("Fluidez: la búsqueda falló y no se ha cambiado nada. El detalle está en la consola (F12).");
+    return;
+  } finally {
+    buscando = false;
   }
-  return t.sort((x, y) => x - y)[2];
+  await mostrar(r);
 }
+
+function mostrar(r) {
+  const cuenta = {};
+  for (const x of r.culpables) if (x.ms !== null) cuenta[x.id] = (cuenta[x.id] ?? 0) + 1;
+  const informe = [
+    `Fluidez ${game.modules.get(ID)?.version} | Foundry ${game.version} | ${game.system.id} ${game.system.version} | ${game.modules.filter((m) => m.active).length} módulos | ${document.querySelectorAll("#chat .chat-message").length} mensajes en el chat`,
+    `Antes: ${cifra(r.antes)} ms | después: ${cifra(r.despues)} ms | sin ninguna regla :has(): ${cifra(r.suelo)} ms | ${r.total} reglas revisadas${r.sinComprobar ? `, ${r.sinComprobar} sin comprobar por tiempo` : ""}`,
+    ...r.culpables.map((x) => `[${x.id}] ${x.ms === null ? "?" : cifra(x.ms)}  ${normal(x.sel)}`),
+    `Módulos activos: ${game.modules.filter((m) => m.active).map((m) => `${m.id} ${m.version}`).join(", ")}`
+  ].join("\n");
+  console.log(`Fluidez | Búsqueda\n${informe}`);
+
+  let texto;
+  if (r.culpables.length) {
+    const lista = Object.entries(cuenta).sort((a, b) => b[1] - a[1])
+      .map(([id, n]) => `<li>${foundry.utils.escapeHTML(nombre(id))}: ${n}</li>`).join("");
+    texto = `<p><strong>De ${cifra(r.antes)} a ${cifra(r.despues)} ms por cambio.</strong> Ya está aplicado y guardado para toda la mesa. ${lista ? `Las reglas eran de:</p><ul>${lista}</ul>` : "</p>"}`;
+    if (r.sinComprobar) texto += `<p>Se acabó el tiempo y ${r.sinComprobar} reglas se anularon sin comprobar si hacían falta. Si ves algo con mal aspecto, abre esta herramienta en los ajustes y pulsa «Olvidar las encontradas».</p>`;
+    if (r.despues > AVISO_MS) texto += "<p>Aún va lento. Pulsa F5 y busca otra vez; si no baja, envía el informe.</p>";
+  } else if (r.antes <= AVISO_MS) {
+    texto = `<p>Ahora mismo Foundry responde bien (${cifra(r.antes)} ms por cambio). No se ha cambiado nada.</p>`;
+  } else if (r.suelo > r.antes / 2) {
+    texto = `<p>Esta vez la causa no son las reglas <code>:has()</code>: sin ninguna, cada cambio sigue costando ${cifra(r.suelo)} ms. No se ha cambiado nada. Prueba a vaciar el chat (expórtalo antes) y envía el informe.</p>`;
+  } else {
+    texto = "<p>No se encontró un grupo de reglas que lo arregle. No se ha cambiado nada; envía el informe.</p>";
+  }
+  return foundry.applications.api.DialogV2.prompt({
+    window: { title: "Fluidez: resultado" },
+    position: { width: 640 },
+    content: `${texto}<p>Informe (clic, Ctrl+A y Ctrl+C):</p><textarea rows="8" readonly>${foundry.utils.escapeHTML(informe)}</textarea>`,
+    ok: { label: "Cerrar" },
+    rejectClose: false
+  });
+}
+
+/** Ventana del DM: estado actual y acciones. */
+async function abrir() {
+  if (buscando) return;
+  const guardadas = encontradas(), coste = medir();
+  const buttons = [{ action: "buscar", icon: "fa-solid fa-magnifying-glass", label: "Buscar y arreglar", default: true }];
+  if (guardadas.length) buttons.push({ action: "olvidar", icon: "fa-solid fa-trash", label: "Olvidar las encontradas" });
+  buttons.push({ action: "nada", label: "Ahora no" });
+  const accion = await foundry.applications.api.DialogV2.wait({
+    window: { title: "Fluidez" },
+    position: { width: 480 },
+    content: `<p>Cada cambio en pantalla cuesta <strong>${cifra(coste)} ms</strong>${coste > AVISO_MS ? ", y eso se nota como tirones. Suele deberse a un módulo nuevo o actualizado" : ": va bien"}.</p>`
+      + "<p>La búsqueda localiza las reglas de estilo culpables y las anula, sin desactivar ningún módulo. Suele tardar cerca de un minuto (tres como mucho) y Foundry se congela a ratos: hazla fuera de la partida.</p>"
+      + (guardadas.length ? `<p>Reglas encontradas en búsquedas anteriores: ${guardadas.length}.</p>` : ""),
+    buttons,
+    rejectClose: false
+  });
+  if (accion === "buscar") return buscarYGuardar();
+  if (accion === "olvidar") {
+    await game.settings.set(ID, "encontradas", []);
+    ui.notifications.info("Fluidez: reglas olvidadas. Pulsa F5 para que vuelvan a su aspecto original.");
+  }
+}
+
+Hooks.once("init", () => {
+  game.settings.register(ID, "encontradas", { scope: "world", config: false, type: Array, default: [], onChange: () => aplicar() });
+  game.settings.registerMenu(ID, "buscador", {
+    name: "Buscar reglas pesadas",
+    label: "Abrir",
+    hint: "Si Foundry va a tirones después de instalar o actualizar módulos, localiza las reglas de estilo culpables y las anula para toda la mesa.",
+    icon: "fa-solid fa-gauge-high",
+    // Los ajustes exigen una aplicación; al abrirla solo se lanza la ventana de arriba.
+    type: class extends foundry.applications.api.ApplicationV2 { async render() { abrir(); return this; } },
+    restricted: true
+  });
+});
 
 Hooks.once("ready", () => {
   const hechas = aplicar();
@@ -110,12 +166,11 @@ Hooks.once("ready", () => {
   setTimeout(() => {
     for (const s of aplicar()) hechas.add(s);
     const activo = (id) => id === "foundry" || id === game.system.id || game.modules.get(id)?.active;
-    const faltan = Object.entries(REGLAS).filter(([id]) => activo(id))
-      .flatMap(([id, lista]) => lista.filter((s) => !hechas.has(normal(s))).map((s) => `[${id}] ${s}`));
+    const faltan = [...Object.entries(REGLAS).flatMap(([id, lista]) => lista.map((sel) => ({ id, sel }))), ...encontradas()]
+      .filter((x) => activo(x.id) && !hechas.has(normal(x.sel))).map((x) => `[${x.id}] ${normal(x.sel)}`);
     const coste = medir();
     console.log(`Fluidez | ${hechas.size} reglas anuladas, ${coste.toFixed(1)} ms por cambio.`);
     if (faltan.length) console.log(`Fluidez | No encontradas (el módulo pudo actualizarse):\n${faltan.join("\n")}`);
-    if (coste > AVISO_MS && game.user.isGM)
-      ui.notifications.warn(`Fluidez: Foundry vuelve a ir lento (${Math.round(coste)} ms por cambio). Puede que un módulo nuevo o actualizado traiga otra regla de estilo pesada.`);
+    if (coste > AVISO_MS && game.user.isGM) abrir();
   }, 5000);
 });
