@@ -2,7 +2,7 @@
   "id": "mushoku-fluidez",
   "title": "Fluidez (arreglo de tirones)",
   "description": "Quita los tirones que causan ciertas reglas de estilo :has() de Foundry, dnd5e y varios módulos, y permite al DM buscar las que traigan los módulos nuevos. No modifica los archivos de esos módulos: actúa en pantalla al cargar, en cada jugador.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "authors": [
     {
       "name": "AngelRoma425"

@@ -46,7 +46,7 @@ export const REGLAS = {
 };
 
 const ID = "mushoku-fluidez";
-const AVISO_MS = 50; // si un cambio mínimo sigue costando más que esto, se avisa al DM
+const AVISO_MS = 15; // si un cambio mínimo cuesta más que esto, se avisa al DM: cada clic provoca varios y con 16,5 ya se notaba
 const cifra = (x) => x.toFixed(1).replace(".", ",");
 const nombre = (id) => game.modules.get(id)?.title ?? (id === game.system.id ? game.system.title : id);
 const encontradas = () => game.settings.get(ID, "encontradas");
@@ -76,6 +76,7 @@ async function buscarYGuardar() {
   try {
     await new Promise((listo) => setTimeout(listo, 300)); // deja que se cierre la ventana y se vea la barra
     r = await buscar((pct) => barra.update({ pct }));
+    await game.settings.set(ID, "ultimoCoste", r.despues);
     if (r.culpables.length) {
       const porTexto = new Map([...encontradas(), ...r.culpables].map((x) => [normal(x.sel), x])); // sin repetidas
       await game.settings.set(ID, "encontradas", [...porTexto.values()]);
@@ -143,12 +144,14 @@ async function abrir() {
   if (accion === "buscar") return buscarYGuardar();
   if (accion === "olvidar") {
     await game.settings.set(ID, "encontradas", []);
+    await game.settings.set(ID, "ultimoCoste", 0);
     ui.notifications.info("Fluidez: reglas olvidadas. Pulsa F5 para que vuelvan a su aspecto original.");
   }
 }
 
 Hooks.once("init", () => {
   game.settings.register(ID, "encontradas", { scope: "world", config: false, type: Array, default: [], onChange: () => aplicar() });
+  game.settings.register(ID, "ultimoCoste", { scope: "world", config: false, type: Number, default: 0 });
   game.settings.registerMenu(ID, "buscador", {
     name: "Buscar reglas pesadas",
     label: "Abrir",
@@ -171,6 +174,7 @@ Hooks.once("ready", () => {
     const coste = medir();
     console.log(`Fluidez | ${hechas.size} reglas anuladas, ${coste.toFixed(1)} ms por cambio.`);
     if (faltan.length) console.log(`Fluidez | No encontradas (el módulo pudo actualizarse):\n${faltan.join("\n")}`);
-    if (coste > AVISO_MS && game.user.isGM) abrir();
+    // Si la última búsqueda no pudo bajar de cierto coste, solo se insiste cuando empeora.
+    if (game.user.isGM && coste > Math.max(AVISO_MS, 1.5 * game.settings.get(ID, "ultimoCoste"))) abrir();
   }, 5000);
 });
